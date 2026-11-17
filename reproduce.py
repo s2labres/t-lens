@@ -197,7 +197,7 @@ def main():
     # Table 4: transfer, matched 5%
     paper = {'T-Lens': [52.2, 55.2, 16.5], 'U-Space': [25.7, 15.9, 12.5], 'U-Lens': [36.5, 15.7, 7.5], 'Entropy': [34.9, 15.0, 6.9],
              'First-token entropy': [23.0, 22.8, 11.1], 'First-token log-prob.': [20.0, 16.1, 10.3],
-             'Mean answer log-prob.': [21.0, 19.5, 7.8], 'G-NLL': [20.6, 8.7, 11.2], 'P(True)': [37.2, 19.2, 34.5]}
+             'Mean answer log-prob.': [21.0, 19.5, 7.8], 'G-NLL': [20.6, 8.7, 11.2], 'P(True)': [37.2, 19.2, 34.7]}
     bcol = dict(BFCL_BASELINES, **{'T-Lens': 'tlens', 'G-NLL': 'gnll'})
     ecol = dict(EXT_BASELINES, **{'T-Lens': 'tlens'})
     rows = {k: [mean([matched(d[bcol[k]], d['y'], d['pos']) for d in main_.values()])] +

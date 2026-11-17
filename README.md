@@ -101,9 +101,8 @@ Scores of baselines that need extra model calls or a trained probe are given for
 
 ## Verification
 
-- `reproduce.py` matches every published value at its printed precision except three that differ by 0.1 to 0.2
-  points: U-Space's score and P(True) on BFCL at matched 5% (rounding at the boundary), and P(True) on MetaTool, which
-  the paper reports without the tie interpolation used elsewhere (34.5; 34.7 with it). Matched-cost prevention blocks
+- `reproduce.py` matches every published value at its printed precision except two that differ by 0.1 points
+  (U-Space's score and P(True) on BFCL at matched 5%, from rounding at the boundary). Matched-cost prevention blocks
   exactly 5% of necessary evaluation calls, interpolating within tied scores. Bootstrap intervals use 2,000 paired
   draws of evaluation source groups.
 - `tlens.score` recomputes the stored T-Lens scores from u, a and entropy.
