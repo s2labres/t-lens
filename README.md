@@ -112,6 +112,19 @@ Scores of baselines that need extra model calls or a trained probe are given for
   models; `lens.word_directions` and `seed_direction` reproduce the stored seed direction; `example.py` reproduces the
   percentiles shown in Figure 1.
 
-## License
+## Scope
 
-MIT. BFCL prompts in `examples/` come from the Berkeley Function-Calling Leaderboard (Apache 2.0).
+Included: the full method, the directions for all nine models, and the per-call data behind every table, with each
+step verified against the pipeline that produced the paper. Not included:
+- running the benchmarks (generation of the calls) and the batch extraction of reads over all logged calls;
+  `read_call` performs that extraction for one call;
+- implementations of the baselines (U-Space's score, U-Lens, *P(True)*, semantic entropy, sampled no-call, the
+  supervised probe), which follow their original papers; their per-call scores are in `data/`;
+- the construction of the paired RelyToolBench and MetaTool requests; the resulting per-call data is in `data/`.
+
+## License and notices
+
+Code: MIT. The prompt in `examples/` comes from the Berkeley Function-Calling Leaderboard (Apache 2.0). The direction
+vectors in `directions/` are derived from the following models and remain subject to their terms: Qwen3 (Apache 2.0);
+Llama 3.1 (Llama 3.1 Community License; Built with Llama); Gemma 3 (Gemma Terms of Use,
+ai.google.dev/gemma/terms).
