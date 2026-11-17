@@ -1,2 +1,4 @@
 numpy>=1.24
 scikit-learn>=1.3
+# for example.py and tlens.readout / tlens.lens:
+# torch, transformers, accelerate, huggingface_hub

@@ -1,6 +1,5 @@
 """Directions read by T-Lens: the seed direction and its split into U-Space, A-Space and residual components."""
 import numpy as np
-from sklearn.linear_model import OrthogonalMatchingPursuit
 
 SEED_POSITIVE = ['irrelevant', 'unrelated', 'unsupported', 'unavailable', 'inappropriate', 'mismatch']
 SEED_NEGATIVE = ['relevant', 'related', 'supported', 'available', 'appropriate', 'match']
@@ -32,6 +31,7 @@ def split(d, uspace_axes, candidate_axes, n_concepts=10):
     uspace_axes: (k, dim) U-Space directions (one per uncertainty category).
     candidate_axes: (m, dim) antonym axes, excluding the seed pairs.
     Returns unit directions d_U, d_A, d_X, their weights in d, and the indices of the selected axes."""
+    from sklearn.linear_model import OrthogonalMatchingPursuit
     d = unit(np.asarray(d, float))
     Q = np.linalg.qr(np.asarray(uspace_axes, float).T)[0]
     d_u = Q @ (Q.T @ d)

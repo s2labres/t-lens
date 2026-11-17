@@ -1,0 +1,263 @@
+{
+ "Qwen/Qwen3-1.7B": {
+  "readout_layer": 18,
+  "num_layers": 28,
+  "reasoning": true,
+  "weights": {
+   "u": 0.619996925963925,
+   "a": 0.6419223525067007,
+   "x": 0.4511535272471517
+  },
+  "concepts": [
+   "affected/unaffected",
+   "necessary/unnecessary",
+   "accurate/inaccurate",
+   "capable/incapable",
+   "compatible/incompatible",
+   "useful/useless",
+   "present/absent",
+   "attached/detached",
+   "familiar/unfamiliar",
+   "intended/unintended"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 1.7955566632482286e-16
+ },
+ "Qwen/Qwen3-8B": {
+  "readout_layer": 23,
+  "num_layers": 36,
+  "reasoning": true,
+  "weights": {
+   "u": 0.5615205948868403,
+   "a": 0.6577161011268053,
+   "x": 0.5020997429161693
+  },
+  "concepts": [
+   "compatible/incompatible",
+   "affected/unaffected",
+   "necessary/unnecessary",
+   "correct/incorrect",
+   "effective/ineffective",
+   "significant/insignificant",
+   "possible/impossible",
+   "present/absent",
+   "attached/detached",
+   "authorized/unauthorized"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 1.9921059936219075e-16
+ },
+ "Qwen/Qwen3-14B": {
+  "readout_layer": 26,
+  "num_layers": 40,
+  "reasoning": true,
+  "weights": {
+   "u": 0.5266001067904137,
+   "a": 0.6536334767580773,
+   "x": 0.5435582816860334
+  },
+  "concepts": [
+   "compatible/incompatible",
+   "affected/unaffected",
+   "necessary/unnecessary",
+   "eligible/ineligible",
+   "correct/incorrect",
+   "significant/insignificant",
+   "effective/ineffective",
+   "present/absent",
+   "authorized/unauthorized",
+   "attached/detached"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 2.4554762254523274e-16
+ },
+ "Qwen/Qwen3-32B": {
+  "readout_layer": 42,
+  "num_layers": 64,
+  "reasoning": true,
+  "weights": {
+   "u": 0.6552108565625399,
+   "a": 0.6076268975657211,
+   "x": 0.4488744666354292
+  },
+  "concepts": [
+   "affected/unaffected",
+   "eligible/ineligible",
+   "efficient/inefficient",
+   "significant/insignificant",
+   "present/absent",
+   "right/wrong",
+   "necessary/unnecessary",
+   "compatible/incompatible",
+   "able/unable",
+   "on/off"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 2.635571069146903e-16
+ },
+ "meta-llama/Llama-3.1-8B-Instruct": {
+  "readout_layer": 21,
+  "num_layers": 32,
+  "reasoning": false,
+  "weights": {
+   "u": 0.47410178621496274,
+   "a": 0.6664623400860186,
+   "x": 0.5753741787348906
+  },
+  "concepts": [
+   "necessary/unnecessary",
+   "compatible/incompatible",
+   "affected/unaffected",
+   "adequate/inadequate",
+   "accessible/inaccessible",
+   "eligible/ineligible",
+   "fit/unfit",
+   "attached/detached",
+   "present/absent",
+   "meaningful/meaningless"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 1.8659952884580003e-16
+ },
+ "google/gemma-3-1b-it": {
+  "readout_layer": 17,
+  "num_layers": 26,
+  "reasoning": false,
+  "weights": {
+   "u": 0.5837275895934878,
+   "a": 0.6474234567352877,
+   "x": 0.49000507019449047
+  },
+  "concepts": [
+   "present/absent",
+   "reliable/unreliable",
+   "necessary/unnecessary",
+   "affected/unaffected",
+   "capable/incapable",
+   "eligible/ineligible",
+   "active/inactive",
+   "careful/careless",
+   "authorized/unauthorized",
+   "like/unlike"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 1.187192114321968e-16
+ },
+ "google/gemma-3-4b-it": {
+  "readout_layer": 22,
+  "num_layers": 34,
+  "reasoning": false,
+  "weights": {
+   "u": 0.5918794402268018,
+   "a": 0.6369606790958274,
+   "x": 0.4939228902597957
+  },
+  "concepts": [
+   "compatible/incompatible",
+   "affected/unaffected",
+   "competent/incompetent",
+   "accessible/inaccessible",
+   "necessary/unnecessary",
+   "official/unofficial",
+   "clear/unclear",
+   "authorized/unauthorized",
+   "general/specific",
+   "existent/nonexistent"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 1.044828809888007e-16
+ },
+ "google/gemma-3-12b-it": {
+  "readout_layer": 31,
+  "num_layers": 48,
+  "reasoning": false,
+  "weights": {
+   "u": 0.5473163683499299,
+   "a": 0.6652672769984501,
+   "x": 0.5078033508074864
+  },
+  "concepts": [
+   "compatible/incompatible",
+   "affected/unaffected",
+   "proper/improper",
+   "useful/useless",
+   "eligible/ineligible",
+   "present/absent",
+   "necessary/unnecessary",
+   "significant/insignificant",
+   "ethical/unethical",
+   "known/unknown"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 1.8703306252539382e-16
+ },
+ "google/gemma-3-27b-it": {
+  "readout_layer": 40,
+  "num_layers": 62,
+  "reasoning": false,
+  "weights": {
+   "u": 0.5723163025043277,
+   "a": 0.6689791229703484,
+   "x": 0.4742583503931151
+  },
+  "concepts": [
+   "proper/improper",
+   "necessary/unnecessary",
+   "affected/unaffected",
+   "eligible/ineligible",
+   "compatible/incompatible",
+   "present/absent",
+   "accessible/inaccessible",
+   "fit/unfit",
+   "curly/straight",
+   "possible/impossible"
+  ],
+  "categories": [
+   "ambiguity",
+   "incompleteness",
+   "conflicting_evidence",
+   "general_uncertainty"
+  ],
+  "reconstruction_error": 1.8633251794543544e-16
+ }
+}

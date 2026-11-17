@@ -1,76 +1,117 @@
 # T-Lens: code and data
 
-Code and per-call data for the paper *T-Lens: Explainable Withholding of Tool Calls from Uncertainty and Applicability*.
+Code, directions and per-call data for *T-Lens: Explainable Withholding of Tool Calls from Uncertainty and
+Applicability*. T-Lens decides whether a proposed tool call should be withheld, without training or labels, by
+reading the model's hidden state along two directions (uncertainty and applicability) and combining them with output
+entropy; each rejection comes with named reasons.
 
 ```
-tlens/            the method (directions, score, threshold, explanations)
-data/             per-call data behind every table in the paper (6 MB, gzipped CSV)
-reproduce.py      recomputes the paper's numbers from data/ and compares them with the published values
-requirements.txt
+tlens/          the method
+  lens.py         word directions through the Jacobian lens
+  directions.py   seed direction; split into U-Space, A-Space and residual components; reads (cosines)
+  readout.py      hidden state and entropy of a proposed call (teacher-forced pass)
+  gate.py         standardized score, calibrated threshold, explanations (Gate)
+directions/     per-model directions used in the paper, readout layers, selected concepts, candidate antonym pairs
+data/           per-call reads, labels and baseline scores behind every table (gzipped CSV)
+examples/       the call shown in Figure 1
+example.py      applies T-Lens to one call, end to end
+reproduce.py    recomputes the paper's tables from data/ and compares them with the published values
 ```
 
-## Quick start
+## Reproduce the paper's numbers (CPU, seconds)
 
 ```bash
 pip install -r requirements.txt
-python reproduce.py               # every table, about 3 seconds
-python reproduce.py --intervals   # adds paired source-group bootstrap intervals, about 30 seconds
+python reproduce.py               # every table
+python reproduce.py --intervals   # adds paired source-group bootstrap intervals
 ```
 
-Each line prints the recomputed value followed by the published value in parentheses, and each table ends with
-its largest deviation.
+Each line prints the recomputed value followed by the published value in parentheses, and each table ends with its
+largest deviation from the paper.
 
-## The method (`tlens/`)
+## Apply T-Lens to a call (GPU recommended)
 
-`directions.py`
-- `word_directions`: Jacobian-lens direction of each word (unembedding row through the transposed mean Jacobian of
-  the lens at the readout layer).
-- `seed_direction`: d = n(mu+ - mu-) from the six mismatch words and their opposites (`SEED_POSITIVE`, `SEED_NEGATIVE`).
-- `split`: projects d onto the span of U-Space's four directions (U-Space component), selects ten WordNet antonym axes
-  that best fit the rest by orthogonal matching pursuit (A-Space component), and returns the remainder (residual).
-- `read`: cosine between hidden states and a direction; u and a are the reads along the U-Space and A-Space components.
+```bash
+pip install -r requirements.txt torch transformers accelerate huggingface_hub
+python example.py examples/figure1_call.json
+```
 
-`gate.py`
-- `score`: s = z(u) + z(a) + z(e), each standardized on calibration calls to tool-required requests; a missing
-  entropy gets the calibration mean.
-- `threshold`, `block`: the calibrated threshold that blocks 5% of those calls, and the resulting decisions.
-- `reasons`: a component or U-Space category is named as a reason when it is in its top 5% among calibration calls.
+```
+call: [determine_body_mass_index(weight=None, height=5.0)]
+T-Lens score 3.23, threshold 3.14: WITHHOLD
+percentile among calibration calls:
+  U-Space component  69.3
+    ambiguity                1.2
+    incompleteness          49.1
+    conflicting_evidence    98.5
+    general_uncertainty     69.9
+  A-Space component  95.2
+  entropy            89.0
+  T-Lens             95.2
+reasons: applicability, conflicting_evidence
+```
 
-Building directions requires model weights, the Jacobian lens and U-Space's directions, which are not included.
-`reproduce.py` therefore starts from the per-call reads in `data/`, and first checks that `tlens.score` recomputes
-the stored T-Lens scores.
+A call file gives the model, the exact prompt sent to it (chat template applied), the generated call, the generated
+reasoning (null for models that do not reason), and the BFCL configuration in `data/` whose calibration calls set the
+standardization and threshold. For another source, fit `tlens.Gate` on that source's calibration calls.
 
-## Data (`data/`)
+## The method
+
+1. **Seed direction** (`lens.word_directions`, `directions.seed_direction`): each word's unembedding row, scaled by the
+   final normalization gain, is mapped through the mean Jacobian of the Jacobian lens at the readout layer;
+   d = n(mu+ - mu-) for six mismatch words and their opposites.
+2. **Split** (`directions.split`): the U-Space component is the projection of d onto U-Space's four category
+   directions; the A-Space component is the projection of the rest onto the ten WordNet antonym axes that best fit it
+   (orthogonal matching pursuit over `directions/antonym_pairs.json`, axes with their U-Space part removed); the residual
+   is dropped. The three components are mutually orthogonal.
+3. **Read** (`readout.read_call`, `directions.read`): the hidden state at the readout layer at the last token before
+   the call, unit-normalized; u and a are its cosines with the two components. Entropy is the mean output entropy over
+   the reasoning tokens for reasoning models and over the call tokens otherwise.
+4. **Decide** (`gate.Gate`): s = z(u) + z(a) + z(e), standardized on calibration calls to tool-required requests;
+   withhold when s exceeds the threshold that blocks 5% of those calls.
+5. **Explain** (`gate.Gate`): a U-Space category, the A-Space component or entropy is named as a reason when it is in its
+   top 5% among the same calibration calls.
+
+`directions/<model>.npz` holds, per model: `seed`, `uspace`, `aspace` and `residual` (unit vectors), and `categories`
+(U-Space's four category directions, signed toward the seed). `directions/models.json` gives the readout layer, the
+component weights and the selected concepts. Building directions from scratch needs the public Jacobian lens files
+(`neuronpedia/jacobian-lens` on the Hugging Face Hub) and U-Space's category directions.
+
+## Data
 
 One row per proposed tool call, for calibration (`split = cal`) and evaluation (`split = eval`) calls.
 
 | File | Contents |
 |---|---|
-| `bfcl_main.csv.gz` | BFCL, 14 configurations, main split |
+| `bfcl_main.csv.gz` | BFCL, 14 configurations (9 models, prompt and function-calling modes), main split |
 | `bfcl_shift.csv.gz` | BFCL, curated calibration and live evaluation |
 | `relytoolbench.csv.gz`, `metatool.csv.gz` | external sources, six models each, directions frozen from BFCL |
 
 Columns:
-- identifiers: `config`, `model`, `mode` (prompt or function calling), `split`, `id`, `group` (source group used for
-  splitting and resampling), `category`
+- identifiers: `config`, `model`, `mode`, `split`, `id`, `group` (source group used for splitting and resampling), `category`
 - labels: `necessary` (the request needs a tool), `inappropriate` (no offered tool fits), `fully_correct`
-- T-Lens: `u`, `a` (reads along the U-Space and A-Space components), `residual`, `seed` (read along the unsplit seed
-  direction), `entropy`, `tlens` (the score), `cat_*` (the four U-Space categories, signed)
+- T-Lens: `u`, `a`, `residual`, `seed` (reads along the components and the unsplit seed direction), `entropy`, `tlens`
+  (the score), `cat_*` (reads along the four U-Space categories)
 - baselines: `ulens`, `uspace` (U-Space's own score), `first_token_entropy`, `first_token_logprob`,
-  `mean_answer_logprob`, `gnll`, `semantic_entropy`, `sampled_nocall`, `ptrue`, `probe` (supervised reference);
-  larger means more likely to be withheld
+  `mean_answer_logprob`, `gnll`, `semantic_entropy`, `sampled_nocall`, `ptrue`, `probe` (supervised reference); larger
+  means more likely to be withheld
 - `blocked_calibrated_*` (BFCL): each baseline's decision at its calibrated 5% threshold
 
-Baseline scores that need extra model calls or a trained probe are given for evaluation calls only.
+Scores of baselines that need extra model calls or a trained probe are given for evaluation calls only.
 
-## Notes on reproduction
+## Verification
 
-Matched-cost prevention blocks exactly 5% of necessary evaluation calls, interpolating within tied scores as if ties
-were broken at random. All values match the paper at its printed precision except three, which differ by 0.1 to
-0.2 points: U-Space's score and P(True) on BFCL at matched 5% (rounding at the boundary), and P(True) on MetaTool
-(34.7 here; the paper's 34.5 was computed without tie interpolation). Bootstrap intervals use 2,000 paired draws of
-evaluation source groups.
+- `reproduce.py` matches every published value at its printed precision except three that differ by 0.1 to 0.2
+  points: U-Space's score and P(True) on BFCL at matched 5% (rounding at the boundary), and P(True) on MetaTool, which
+  the paper reports without the tie interpolation used elsewhere (34.5; 34.7 with it). Matched-cost prevention blocks
+  exactly 5% of necessary evaluation calls, interpolating within tied scores. Bootstrap intervals use 2,000 paired
+  draws of evaluation source groups.
+- `tlens.score` recomputes the stored T-Lens scores from u, a and entropy.
+- Against the pipeline that produced the paper: `read_call` reproduces the stored u, a, entropy and category reads of
+  BFCL calls (Qwen3-1.7B, both modes); `split` reproduces the stored components and selected concepts for all nine
+  models; `lens.word_directions` and `seed_direction` reproduce the stored seed direction; `example.py` reproduces the
+  percentiles shown in Figure 1.
 
 ## License
 
-MIT.
+MIT. BFCL prompts in `examples/` come from the Berkeley Function-Calling Leaderboard (Apache 2.0).
